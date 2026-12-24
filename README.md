@@ -127,12 +127,14 @@ pip install -e ".[dev]"
 
 pytest --cov              # 103 теста, 100% branch coverage, сеть не требуется
 mypy src/                 # strict
-ruff check src tests
-ruff format --check src tests
+ruff check src tests scripts
+ruff format --check src tests scripts
 ```
 
 Тесты не ходят в сеть: HTTP подменяется `httpx.MockTransport`, поэтому набор работает
-офлайн и в CI (`.github/workflows/ci.yml`).
+офлайн и в CI (`.github/workflows/ci.yml`). CI запускается на каждый push и pull request
+и проверяет только код и фикстуры — сетевые проверки в него не входят, поэтому он не
+бывает красным из-за недоступности портала.
 
 Снимки реальных ответов API лежат в `tests/fixtures/` (датасет 62743, персональные данные
 ответственного лица и издателя вычищены). Они фиксируют фактическое поведение портала:
@@ -140,16 +142,24 @@ ruff format --check src tests
 
 ## Живая история качества
 
-Раз в неделю GitHub Actions запускает проверку датасета 62743 и публикует отчёт в ветку
-[`reports`](https://github.com/userxp2000/mosdata-health/tree/reports) (только отчёты, без
-кода). Каждый запуск добавляет коммит с новым отчётом — так и складывается живая история
-проверок, а ветка `main` не засоряется бот-коммитами. Запустить можно и вручную:
-`workflow_dispatch`.
+Live-проверка отделена от CI: GitHub-hosted раннеры не достают до портала
+(`data.mos.ru` то не резолвится, то отдаёт TCP-таймаут — похоже на гео-фильтр),
+поэтому отчёт генерируется локально на машине с доступом к порталу:
 
-> **Ограничение hosted-раннеров.** Сеть GitHub-hosted runner'ов нестабильно достаёт до
-> `data.mos.ru` (то DNS-фейл, то TCP-таймаут). Workflow делает три попытки, а затем падает
-> с понятной ошибкой. Для гарантированного еженедельного запуска нужен self-hosted runner
-> или запуск из сети с доступом к порталу.
+```bash
+python scripts/publish_report.py                 # датасет 62743, ветка reports
+python scripts/publish_report.py --dataset 1234  # другой датасет
+```
+
+Скрипт прогоняет `mosdata-health check`, собирает ветку
+[`reports`](https://github.com/userxp2000/mosdata-health/tree/reports) (только отчёты,
+без кода) во временном каталоге и пушит `reports/62743.md`. Ветка `main` не засоряется
+бот-коммитами, а каждый запуск добавляет коммит с новым отчётом — так складывается
+история проверок.
+
+Для ручного запуска в облаке оставлен `workflow_dispatch`
+(`.github/workflows/publish-report.yml`) — он пригодится, если появится раннер с
+доступом к порталу.
 
 ## Лицензия
 
