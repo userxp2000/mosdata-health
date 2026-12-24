@@ -22,6 +22,15 @@ jobs:
       - name: Install
         run: pip install -e .
 
+      - name: Diagnose connectivity
+        run: |
+          echo "--- resolv.conf ---"
+          cat /etc/resolv.conf || true
+          echo "--- DNS ---"
+          getent hosts data.mos.ru || echo "getent failed"
+          echo "--- HTTP ---"
+          curl -sS -o /dev/null -w "data.mos.ru: %{http_code}\n" --max-time 20 https://data.mos.ru/ || echo "curl failed"
+
       - name: Run health check
         run: mosdata-health check 62743 --output report_62743.md
 
