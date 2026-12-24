@@ -27,11 +27,22 @@ jobs:
           for host in data.mos.ru data-v2.mos.ru; do
             echo "--- $host ---"
             getent hosts "$host" || echo "dns failed"
-            curl -sS -o /dev/null -w "$host: %{http_code}\n" --max-time 20 "https://$host/" || echo "curl failed"
+            curl -sS -o /dev/null -w "$host: %{http_code}\n" --max-time 10 "https://$host/" || echo "curl failed"
           done
 
       - name: Run health check
-        run: mosdata-health check 62743 --output report_62743.md
+        run: |
+          # Hosted runners sometimes fail to resolve or reach data.mos.ru
+          # (geo filtering), so retry a few times before giving up.
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt/3"
+            if mosdata-health check 62743 --output report_62743.md; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::data.mos.ru is unreachable from this runner"
+          exit 1
 
       - name: Publish report to the reports branch
         env:
