@@ -1,0 +1,19 @@
+# Local working files, not part of the published project
+probes/
+reports/
+report_*.md
+референс.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
