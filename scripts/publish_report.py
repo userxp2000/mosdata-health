@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Publish a dataset health report to the `reports` branch.
 
 data.mos.ru geo-filters GitHub-hosted runners, so the report is generated on a
