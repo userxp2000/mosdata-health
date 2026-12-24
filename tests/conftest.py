@@ -1,8 +1,8 @@
 """Shared fixtures for the test suite.
 
-All network calls are replaced by ``httpx.MockTransport``; the payloads are shaped
-like real data.mos.ru responses but contain no personal data of the responsible
-persons that the catalog returns.
+Payloads are loaded from ``tests/fixtures/``: they are real data.mos.ru responses
+(dataset 62743), sanitized of personal data. Network calls are replaced by
+``httpx.MockTransport``, so the suite runs offline.
 """
 
 from __future__ import annotations
@@ -10,67 +10,40 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 
 from mosdata_health.models import Dataset, RawResponse
 
 DATASET_ID = "62743"
+FIXTURES = Path(__file__).parent / "fixtures"
 
-# Minimal shape of GET /api/v2/odata/datasets/62743 (personal fields omitted).
-DATASET_JSON = {
-    "generalInfo": {
-        "fullName": "Пассажиропоток по станциям Московского метрополитена",
-        "fullNameEn": "Passenger traffic at Moscow Metro stations",
-        "publicationStatusTagId": "published",
-        "identNumber": {"inn": "7704786030", "identName": "PTMMS"},
-        "oiv": {
-            "id": 1157,
-            "name": "Департамент транспорта и развития дорожно-транспортной "
-            "инфраструктуры города Москвы",
-        },
-    },
-    "actualData": {"versionNum": 1, "releaseNum": 36},
-    "version": {
-        "versionNum": 1,
-        "publicationStatusTagId": "actual",
-        "publicationCatalogId": 115426,
-        "attributes": [
-            {"attrId": 1, "techName": "ID", "name": "Код"},
-            {"attrId": 2, "techName": "NameOfStation", "name": "Станция"},
-            {"attrId": 3, "techName": "Year", "name": "Год"},
-            {"attrId": 4, "techName": "global_id", "name": "global_id"},
-        ],
-    },
-    "release": {
-        "releaseNum": 36,
-        "createDate": "23.10.2026 00:00:38",
-        "openDate": "23.10.2026 00:00:38",
-        "publicationStatus": "actual",
-        "cntObjects": 6756,
-        "versionNum": 1,
-    },
-}
+# Real GET /api/v2/odata/datasets/62743 response, PII stripped.
+DATASET_JSON: dict[str, object] = json.loads(
+    (FIXTURES / "62743_dataset.json").read_text(encoding="utf-8")
+)
 
-# Shape of GET /api/v2/odata/export/meta?id=...&format=json
-MANIFEST_JSON = {
-    "identifier": "7704786030-PTMMS",
-    "title": "Пассажиропоток по станциям Московского метрополитена",
-    "data": [
-        {
-            "source": "https://data-v2.mos.ru/api/v2/odata/export/catalog?idFile=40010611",
-            "created": "2026-10-23",
-        }
-    ],
-}
+# Real GET /api/v2/odata/export/meta?id=62743&format=json response, PII stripped.
+MANIFEST_JSON: dict[str, object] = json.loads(
+    (FIXTURES / "62743_manifest.json").read_text(encoding="utf-8")
+)
 
-# Flat rows, as returned inside the release archive.
-ROWS_JSON = [
-    {
-        "NameOfStation": "Митино",
-        "Year": 2021,
-        "global_id": 1138975996,
-    }
+# First 50 rows of the real release archive.
+ROWS_JSON: list[dict[str, object]] = json.loads(
+    (FIXTURES / "62743_rows.json").read_text(encoding="utf-8")
+)
+
+# Columns declared by version.attributes of dataset 62743.
+DECLARED_COLUMNS = [
+    "ID",
+    "NameOfStation",
+    "Line",
+    "Year",
+    "Quarter",
+    "IncomingPassengers",
+    "OutgoingPassengers",
+    "global_id",
 ]
 
 # Rows in the legacy Cells shape.
@@ -91,7 +64,7 @@ def dataset() -> Dataset:
         version=1,
         release_num=36,
         row_count=6756,
-        columns=["ID", "NameOfStation", "Year", "global_id"],
+        columns=DECLARED_COLUMNS,
         publication_status="published",
     )
 

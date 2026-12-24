@@ -1,0 +1,250 @@
+{
+  "generalInfo": {
+    "fullName": "Пассажиропоток по станциям Московского метрополитена",
+    "fullNameEn": "Passenger traffic at Moscow Metro stations",
+    "publicationStatusTagId": "published",
+    "identNumber": {
+      "inn": "7704786030",
+      "identName": "PTMMS"
+    },
+    "oiv": {
+      "id": 1157,
+      "name": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+      "nameEn": "Moscow Department of transport and development of road transport infrastructure "
+    },
+    "thematicCategory": {
+      "id": 12,
+      "name": "Дороги и транспорт",
+      "nameEn": "Roads and transport"
+    },
+    "kindDataset": {
+      "id": 15,
+      "name": "Набор данных"
+    },
+    "typeDataset": {
+      "id": 1,
+      "name": "Городской межотраслевой (межведомственный)"
+    },
+    "keywords": "станция, станции, линия, линии, метро, метрополитен, пассажиропоток, пассажиры",
+    "keywordsEn": "station, stations, line, lines, metro, subway, passenger traffic, passengers",
+    "accountingObject": "Пассажиропоток по станциям Московского метрополитена за каждый квартал.",
+    "accountingObjectEn": "Passenger traffic at Moscow Metro stations for each quarter.",
+    "periodUpdate": "Ежеквартально",
+    "firstPublicationDate": "04.10.2021",
+    "seasonality": {
+      "tagId": "notSeasonal",
+      "name": "Несезонный набор данных"
+    },
+    "sefUrl": "7704786030-passajiropotok-po-stantsiyam-moskovskogo-metropolitena",
+    "polygonsSortingTagId": null,
+    "isClusteredByDistrict": false,
+    "isIsoIndicator": false,
+    "isAvailableIndicator": false,
+    "isDataGovRu": true,
+    "forumLink": null,
+    "isDict": false,
+    "dictTypeTagId": null,
+    "useInDatasets": null,
+    "description": "<p>Набор данных содержит подробную информацию об общем количестве проходов пассажиров на станции метрополитена через турникеты по входу и об общем количестве выходов, осуществленных пассажирами со станций метрополитена.</p>\n<p><strong>Современная ситуация в Москве</strong></p>\n<p>Метрополитен по праву считается самым удобным транспортом города. Только метрополитен может обеспечить быструю доставку большого количества пассажиров из одного района Москвы в другой.</p>\n<p>Московский метрополитен по загруженности занимает второе место в мире. Сильнее загружено лишь метро в Токио. При этом Московский метрополитен имеет не самую большую протяженность линий, уступая таким крупнейшим метрополитенам мира, как, например, Пекинский или Шанхайский.</p>\n"
+  },
+  "stat": {
+    "rating": 4.1,
+    "numberVotes": 147,
+    "numberView": 36764,
+    "numberDownloads": 3903
+  },
+  "actualData": {
+    "versionNum": 1,
+    "versionOpenDate": "04.10.2021 13:22:56",
+    "releaseNum": 36,
+    "releaseCreateDate": "23.10.2026 00:00:38",
+    "releaseOpenDate": "23.10.2026 00:00:38",
+    "validDate": "23.01.2027"
+  },
+  "version": {
+    "attributes": [
+      {
+        "attrId": 3623,
+        "catalogAttrId": 1224865,
+        "techName": "ID",
+        "name": "Код",
+        "enName": "Code",
+        "type": {
+          "name": "Целое число",
+          "typeTag": "integer"
+        },
+        "order": 1,
+        "isDisplay": false,
+        "isDisplayInTable": false,
+        "isDisplayInExport": false,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": null,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 5167,
+        "catalogAttrId": 1224866,
+        "techName": "NameOfStation",
+        "name": "Станция метрополитена",
+        "enName": "Metro station name",
+        "type": {
+          "name": "Справочник",
+          "typeTag": "dict"
+        },
+        "order": 2,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": 2610,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 5186,
+        "catalogAttrId": 1224867,
+        "techName": "Line",
+        "name": "Линия",
+        "enName": "Line name",
+        "type": {
+          "name": "Справочник",
+          "typeTag": "dict"
+        },
+        "order": 3,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": 2594,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 12541,
+        "catalogAttrId": 1224868,
+        "techName": "Year",
+        "name": "Год",
+        "enName": "Year",
+        "type": {
+          "name": "Целое число",
+          "typeTag": "integer"
+        },
+        "order": 4,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": null,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 24544,
+        "catalogAttrId": 1224869,
+        "techName": "Quarter",
+        "name": "Квартал",
+        "enName": "Quarter",
+        "type": {
+          "name": "Справочник",
+          "typeTag": "dict"
+        },
+        "order": 5,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": 1458,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 79078,
+        "catalogAttrId": 1224870,
+        "techName": "IncomingPassengers",
+        "name": "Входы пассажиров",
+        "enName": "Incoming passengers",
+        "type": {
+          "name": "Целое число",
+          "typeTag": "integer"
+        },
+        "order": 6,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": null,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": 79079,
+        "catalogAttrId": 1224871,
+        "techName": "OutgoingPassengers",
+        "name": "Выходы пассажиров",
+        "enName": "Outgoing passengers",
+        "type": {
+          "name": "Целое число",
+          "typeTag": "integer"
+        },
+        "order": 7,
+        "isDisplay": true,
+        "isDisplayInTable": true,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": null,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      },
+      {
+        "attrId": -1,
+        "catalogAttrId": -1,
+        "techName": "global_id",
+        "name": "global_id",
+        "enName": "global_id",
+        "type": {
+          "name": "Целое число",
+          "typeTag": "INTEGER"
+        },
+        "order": 8,
+        "isDisplay": true,
+        "isDisplayInTable": false,
+        "isDisplayInExport": true,
+        "systemAttr": [],
+        "childCatalogId": null,
+        "dictId": null,
+        "refDatasetId": null,
+        "refCatalogId": null,
+        "attributes": null
+      }
+    ],
+    "versionNum": 1,
+    "openDate": "04.10.2021 13:22:56",
+    "publicationStatusTagId": "actual",
+    "publicationCatalogId": 115426,
+    "hasGeo": false
+  },
+  "release": {
+    "releaseNum": 36,
+    "createDate": "23.10.2026 00:00:38",
+    "openDate": "23.10.2026 00:00:38",
+    "publicationStatus": "actual",
+    "cntObjects": 6756
+  },
+  "isFavourite": false,
+  "isSubscribe": false
+}

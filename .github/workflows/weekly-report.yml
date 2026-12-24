@@ -1,0 +1,59 @@
+name: Weekly health report
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC (09:00 Moscow time).
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Run health check
+        run: mosdata-health check 62743 --output report_62743.md
+
+      - name: Publish report to the reports branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # The reports branch holds reports only, so it is built in a clean
+          # directory instead of switching branches in the workspace.
+          mkdir -p "$RUNNER_TEMP/reports-repo"
+          cd "$RUNNER_TEMP/reports-repo"
+          git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if git fetch --depth=1 origin reports 2>/dev/null; then
+            git checkout -q -b reports FETCH_HEAD
+          else
+            git checkout -q --orphan reports
+          fi
+
+          mkdir -p reports
+          cp "$GITHUB_WORKSPACE/report_62743.md" reports/62743.md
+          git add reports/62743.md
+
+          if git diff --cached --quiet; then
+            echo "Report is unchanged, nothing to commit."
+            exit 0
+          fi
+
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore: weekly health report for 62743 ($(date -u +%F))"
+          git push origin reports

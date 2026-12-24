@@ -6,13 +6,15 @@ import json
 
 import httpx
 import pytest
-from conftest import DATASET_ID, DATASET_JSON, MANIFEST_JSON
+from conftest import DATASET_ID, DATASET_JSON, DECLARED_COLUMNS, MANIFEST_JSON
 
 from mosdata_health.discovery import fetch_dataset_metadata, fetch_releases, parse_mos_date
 from mosdata_health.models import MosApiResponse
 
 
-def transport(dataset_body: str, manifest_body: str) -> httpx.MockTransport:
+def transport(
+    dataset_body: str, manifest_body: str, *, manifest_status: int = 200
+) -> httpx.MockTransport:
     """Mock the two endpoints discovery talks to."""
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -28,18 +30,26 @@ def transport(dataset_body: str, manifest_body: str) -> httpx.MockTransport:
             )
         if request.url.path.endswith("/export/meta"):
             return httpx.Response(
-                200, headers={"content-type": "application/json"}, content=manifest_body
+                manifest_status,
+                headers={"content-type": "application/json"},
+                content=manifest_body,
             )
         return httpx.Response(404, headers={"content-type": "application/json"}, json={})
 
     return httpx.MockTransport(handler)
 
 
-def client(dataset_body: str | None = None, manifest_body: str | None = None) -> httpx.AsyncClient:
+def client(
+    dataset_body: str | None = None,
+    manifest_body: str | None = None,
+    *,
+    manifest_status: int = 200,
+) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         transport=transport(
             dataset_body or json.dumps(DATASET_JSON, ensure_ascii=False),
             manifest_body or json.dumps(MANIFEST_JSON, ensure_ascii=False),
+            manifest_status=manifest_status,
         )
     )
 
@@ -75,7 +85,7 @@ class TestModel:
         assert parsed.generalInfo.fullName.startswith("Пассажиропоток")
         assert parsed.generalInfo.identNumber.identName == "PTMMS"
         assert parsed.actualData.releaseNum == 36
-        assert parsed.version.tech_names == ["ID", "NameOfStation", "Year", "global_id"]
+        assert parsed.version.tech_names == DECLARED_COLUMNS
         assert parsed.release is not None
         assert parsed.release.cntObjects == 6756
 
@@ -95,7 +105,7 @@ class TestFetchDatasetMetadata:
         assert dataset.release_num == 36
         assert dataset.row_count == 6756
         assert dataset.version == 1
-        assert dataset.columns == ["ID", "NameOfStation", "Year", "global_id"]
+        assert dataset.columns == DECLARED_COLUMNS
         assert dataset.json_url == MANIFEST_JSON["data"][0]["source"]
         assert dataset.updated_at is not None
         assert dataset.updated_at.year == 2026
@@ -106,8 +116,30 @@ class TestFetchDatasetMetadata:
             with pytest.raises(RuntimeError, match="instead of JSON"):
                 await fetch_dataset_metadata(http, DATASET_ID)
 
+    async def test_unexpected_shape_raises_documentation_gap(self) -> None:
+        # JSON, but version.attributes has the wrong type.
+        broken = json.dumps({"version": {"attributes": "oops"}})
+        async with client(dataset_body=broken) as http:
+            with pytest.raises(RuntimeError, match="Unexpected API shape"):
+                await fetch_dataset_metadata(http, DATASET_ID)
+
     async def test_missing_manifest_leaves_url_empty(self) -> None:
         async with client(manifest_body="{}") as http:
+            dataset = await fetch_dataset_metadata(http, DATASET_ID)
+        assert dataset.json_url == ""
+
+    async def test_manifest_not_a_dict_leaves_url_empty(self) -> None:
+        async with client(manifest_body="[]") as http:
+            dataset = await fetch_dataset_metadata(http, DATASET_ID)
+        assert dataset.json_url == ""
+
+    async def test_manifest_http_error_leaves_url_empty(self) -> None:
+        async with client(manifest_body="{}", manifest_status=500) as http:
+            dataset = await fetch_dataset_metadata(http, DATASET_ID)
+        assert dataset.json_url == ""
+
+    async def test_manifest_invalid_json_leaves_url_empty(self) -> None:
+        async with client(manifest_body="not json at all") as http:
             dataset = await fetch_dataset_metadata(http, DATASET_ID)
         assert dataset.json_url == ""
 

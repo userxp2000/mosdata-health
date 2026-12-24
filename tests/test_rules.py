@@ -92,6 +92,14 @@ class TestStructure:
     def test_non_list_payload_is_skipped(self) -> None:
         assert rule_mos_ru_cells_structure(make_raw('{"a": 1}')) == []
 
+    def test_rows_of_non_objects_are_skipped(self) -> None:
+        assert rule_mos_ru_cells_structure(make_raw("[1, 2, 3]")) == []
+
+    def test_flat_rows_without_global_id(self) -> None:
+        raw = make_raw(json.dumps([{"NameOfStation": "Митино", "Year": 2021}]))
+        issues = rule_mos_ru_cells_structure(raw)
+        assert codes(issues) == ["I001_FLAT_ROWS_PATTERN"]
+
 
 class TestSchemaColumns:
     def test_missing_column_is_a_warning(self) -> None:
@@ -114,6 +122,15 @@ class TestSchemaColumns:
         assert codes(rule_schema_columns_present(raw, ["Missing"])) == [
             "W003_SCHEMA_COLUMN_MISSING"
         ]
+
+    def test_broken_or_empty_payload_is_skipped(self) -> None:
+        assert rule_schema_columns_present(make_raw("{oops"), ["ID"]) == []
+        assert rule_schema_columns_present(make_raw("[]"), ["ID"]) == []
+
+    def test_non_object_rows_are_skipped(self) -> None:
+        raw = make_raw(json.dumps([{"NameOfStation": "Митино"}, "garbage", 42]))
+        assert rule_schema_columns_present(raw, ["NameOfStation"]) == []
+        assert codes(rule_schema_columns_present(raw, ["ID"])) == ["W003_SCHEMA_COLUMN_MISSING"]
 
 
 class TestRunner:

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import json
+import zipfile
 
 import httpx
 from conftest import ROWS_JSON, make_zip, rows_payload
@@ -54,6 +56,19 @@ class TestUnwrapZip:
             raw = await fetch_dataset_data(http, dataset())
         assert raw.is_json_content_type is True
         assert raw.payload == "[]"
+
+    async def test_zip_without_members_is_not_json(self) -> None:
+        # A valid ZIP container with zero entries must not crash the fetcher.
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w"):
+            pass
+        response = httpx.Response(200, content=buffer.getvalue())
+        async with mock_client(response) as http:
+            raw = await fetch_dataset_data(http, dataset())
+
+        assert raw.is_json_content_type is False
+        assert raw.payload == ""
+        assert raw.inner_name is None
 
 
 class TestPlainBody:

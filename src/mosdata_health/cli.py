@@ -95,5 +95,5 @@ async def _run_check(dataset_id: str) -> HealthCheckResult:
     )
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     app()

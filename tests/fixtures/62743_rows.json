@@ -1,0 +1,452 @@
+[
+  {
+    "NameOfStation": "Митино",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1913498,
+    "OutgoingPassengers": 1829031,
+    "global_id": 1138975996
+  },
+  {
+    "NameOfStation": "Волоколамская",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1236714,
+    "OutgoingPassengers": 1222309,
+    "global_id": 1138975997
+  },
+  {
+    "NameOfStation": "Строгино",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1938816,
+    "OutgoingPassengers": 1903731,
+    "global_id": 1138975999
+  },
+  {
+    "NameOfStation": "Крылатское",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1849616,
+    "OutgoingPassengers": 1818208,
+    "global_id": 1138976000
+  },
+  {
+    "NameOfStation": "Площадь Революции",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2324687,
+    "OutgoingPassengers": 2319343,
+    "global_id": 1138976008
+  },
+  {
+    "NameOfStation": "Бауманская",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3757697,
+    "OutgoingPassengers": 3919091,
+    "global_id": 1138976010
+  },
+  {
+    "NameOfStation": "Первомайская",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2554914,
+    "OutgoingPassengers": 2542396,
+    "global_id": 1138976015
+  },
+  {
+    "NameOfStation": "Беломорская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2093304,
+    "OutgoingPassengers": 2007519,
+    "global_id": 1138976018
+  },
+  {
+    "NameOfStation": "Речной вокзал",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1976604,
+    "OutgoingPassengers": 1932752,
+    "global_id": 1138976019
+  },
+  {
+    "NameOfStation": "Водный стадион",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2798329,
+    "OutgoingPassengers": 2787327,
+    "global_id": 1138976020
+  },
+  {
+    "NameOfStation": "Войковская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3431294,
+    "OutgoingPassengers": 3442260,
+    "global_id": 1138976021
+  },
+  {
+    "NameOfStation": "Аэропорт",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2538480,
+    "OutgoingPassengers": 2583879,
+    "global_id": 1138976023
+  },
+  {
+    "NameOfStation": "Технопарк",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1146154,
+    "OutgoingPassengers": 1162163,
+    "global_id": 1138976030
+  },
+  {
+    "NameOfStation": "Коломенская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3580149,
+    "OutgoingPassengers": 3599846,
+    "global_id": 1138976031
+  },
+  {
+    "NameOfStation": "Красногвардейская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1316075,
+    "OutgoingPassengers": 1301729,
+    "global_id": 1138976037
+  },
+  {
+    "NameOfStation": "Преображенская площадь",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3228211,
+    "OutgoingPassengers": 3269102,
+    "global_id": 1138976041
+  },
+  {
+    "NameOfStation": "Красносельская",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1648441,
+    "OutgoingPassengers": 1701806,
+    "global_id": 1138976043
+  },
+  {
+    "NameOfStation": "Спортивная",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1305311,
+    "OutgoingPassengers": 1457156,
+    "global_id": 1138976052
+  },
+  {
+    "NameOfStation": "Университет",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2043642,
+    "OutgoingPassengers": 2064788,
+    "global_id": 1138976054
+  },
+  {
+    "NameOfStation": "Филатов луг",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 469635,
+    "OutgoingPassengers": 445592,
+    "global_id": 1138976060
+  },
+  {
+    "NameOfStation": "Прокшино",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 188614,
+    "OutgoingPassengers": 182256,
+    "global_id": 1138976061
+  },
+  {
+    "NameOfStation": "Новомосковская",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 847290,
+    "OutgoingPassengers": 836196,
+    "global_id": 1138976063
+  },
+  {
+    "NameOfStation": "Новослободская",
+    "Line": "Кольцевая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 0,
+    "OutgoingPassengers": 0,
+    "global_id": 1138976067
+  },
+  {
+    "NameOfStation": "Добрынинская",
+    "Line": "Кольцевая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1419971,
+    "OutgoingPassengers": 1476424,
+    "global_id": 1138976073
+  },
+  {
+    "NameOfStation": "Пятницкое шоссе",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1333667,
+    "OutgoingPassengers": 1273524,
+    "global_id": 1138976078
+  },
+  {
+    "NameOfStation": "Свиблово",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1755412,
+    "OutgoingPassengers": 1763433,
+    "global_id": 1138976079
+  },
+  {
+    "NameOfStation": "Мякинино",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1375188,
+    "OutgoingPassengers": 1316352,
+    "global_id": 1138976083
+  },
+  {
+    "NameOfStation": "ВДНХ",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 4446794,
+    "OutgoingPassengers": 4286587,
+    "global_id": 1138976084
+  },
+  {
+    "NameOfStation": "Рижская",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 0,
+    "OutgoingPassengers": 0,
+    "global_id": 1138976089
+  },
+  {
+    "NameOfStation": "Славянский бульвар",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 4160386,
+    "OutgoingPassengers": 4104955,
+    "global_id": 1138976092
+  },
+  {
+    "NameOfStation": "Тургеневская",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1232311,
+    "OutgoingPassengers": 1291698,
+    "global_id": 1138976096
+  },
+  {
+    "NameOfStation": "Партизанская",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1208463,
+    "OutgoingPassengers": 1200756,
+    "global_id": 1138976108
+  },
+  {
+    "NameOfStation": "Измайловская",
+    "Line": "Арбатско-Покровская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1369579,
+    "OutgoingPassengers": 1376937,
+    "global_id": 1138976110
+  },
+  {
+    "NameOfStation": "Профсоюзная",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2315446,
+    "OutgoingPassengers": 2357592,
+    "global_id": 1138976111
+  },
+  {
+    "NameOfStation": "Ховрино",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2905932,
+    "OutgoingPassengers": 2705635,
+    "global_id": 1138976115
+  },
+  {
+    "NameOfStation": "Калужская",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2023750,
+    "OutgoingPassengers": 2083644,
+    "global_id": 1138976116
+  },
+  {
+    "NameOfStation": "Сокол",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2542811,
+    "OutgoingPassengers": 2578121,
+    "global_id": 1138976124
+  },
+  {
+    "NameOfStation": "Ясенево",
+    "Line": "Калужско-Рижская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1972756,
+    "OutgoingPassengers": 1940222,
+    "global_id": 1138976126
+  },
+  {
+    "NameOfStation": "Динамо",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2020297,
+    "OutgoingPassengers": 2079478,
+    "global_id": 1138976127
+  },
+  {
+    "NameOfStation": "Маяковская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2489724,
+    "OutgoingPassengers": 2571541,
+    "global_id": 1138976130
+  },
+  {
+    "NameOfStation": "Новокузнецкая",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 2109249,
+    "OutgoingPassengers": 2219337,
+    "global_id": 1138976132
+  },
+  {
+    "NameOfStation": "Багратионовская",
+    "Line": "Филёвская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1101914,
+    "OutgoingPassengers": 1109346,
+    "global_id": 1138976138
+  },
+  {
+    "NameOfStation": "Фили",
+    "Line": "Филёвская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1342538,
+    "OutgoingPassengers": 1348485,
+    "global_id": 1138976141
+  },
+  {
+    "NameOfStation": "Кантемировская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3131961,
+    "OutgoingPassengers": 3092603,
+    "global_id": 1138976142
+  },
+  {
+    "NameOfStation": "Орехово",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1398352,
+    "OutgoingPassengers": 1345932,
+    "global_id": 1138976145
+  },
+  {
+    "NameOfStation": "Домодедовская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 4450182,
+    "OutgoingPassengers": 4159656,
+    "global_id": 1138976147
+  },
+  {
+    "NameOfStation": "Алма-Атинская",
+    "Line": "Замоскворецкая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 988704,
+    "OutgoingPassengers": 962339,
+    "global_id": 1138976150
+  },
+  {
+    "NameOfStation": "Черкизовская",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1020585,
+    "OutgoingPassengers": 1054918,
+    "global_id": 1138976154
+  },
+  {
+    "NameOfStation": "Планерная",
+    "Line": "Таганско-Краснопресненская линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 3130327,
+    "OutgoingPassengers": 3024869,
+    "global_id": 1138976160
+  },
+  {
+    "NameOfStation": "Красные ворота",
+    "Line": "Сокольническая линия",
+    "Year": 2021,
+    "Quarter": "I квартал",
+    "IncomingPassengers": 1650218,
+    "OutgoingPassengers": 1708029,
+    "global_id": 1138976162
+  }
+]
