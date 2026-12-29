@@ -181,6 +181,15 @@ class RawResponse(BaseModel):
         return len(self.payload.encode("utf-8"))
 
 
+class CatalogEntry(BaseModel):
+    """One dataset from the full catalog export."""
+
+    id: str
+    title: str = ""
+    identifier: str = ""
+    manifest_url: str = ""
+
+
 class LintIssue(BaseModel):
     """A single problem found in a dataset response."""
 

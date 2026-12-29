@@ -33,6 +33,12 @@ mosdata-health check 62743                      # отчёт по умолчан
 mosdata-health check 62743 --output my_report.md
 ```
 
+Batch-режим по каталогу (v0.2.0):
+
+```bash
+mosdata-health batch --limit 20 --offset 0 --concurrency 4 --output-dir reports
+```
+
 Пайплайн: `Discovery → Fetcher → Linter → Reporter`. Вердикт «healthy» означает отсутствие ошибок; предупреждения его не блокируют.
 
 ## Правила валидации
@@ -114,7 +120,7 @@ normalize_owner("Департамент транспорта и развития
 
 ## Дорожная карта
 
-- **v0.2.0** — batch-режим по каталогу: `asyncio.Semaphore`, rate limiting, retry с exponential backoff
+- ✅ **v0.2.0** — batch-режим по каталогу: `asyncio.Semaphore`, rate limiting, retry с exponential backoff
 - **v0.3.0** — SQLite-история проверок, сравнение «было / стало»
 - **v0.4.0** — отчёты по ведомствам (leaderboard) и HTML-рендеринг через Jinja2
 - **v0.5.0** — streaming для датасетов больше 100 МБ
@@ -125,7 +131,7 @@ normalize_owner("Департамент транспорта и развития
 ```bash
 pip install -e ".[dev]"
 
-pytest --cov              # 103 теста, 100% branch coverage, сеть не требуется
+pytest --cov              # 134 теста, 100% branch coverage, сеть не требуется
 mypy src/                 # strict
 ruff check src tests scripts
 ruff format --check src tests scripts

@@ -14,7 +14,9 @@ import pytest
 from conftest import DATASET_ID, ROWS_JSON, make_raw, rows_payload
 from typer.testing import CliRunner
 
-from mosdata_health import cli
+from mosdata_health import cli, pipeline
+from mosdata_health.batch import BatchFailure, BatchOutcome
+from mosdata_health.catalog import CatalogEntry
 from mosdata_health.linter.runner import run_all_rules
 from mosdata_health.models import Dataset, HealthCheckResult, RawResponse
 
@@ -114,8 +116,8 @@ class TestRunCheck:
         async def fake_data(client: httpx.AsyncClient, ds: Dataset) -> RawResponse:
             return raw
 
-        monkeypatch.setattr(cli, "fetch_dataset_metadata", fake_metadata)
-        monkeypatch.setattr(cli, "fetch_dataset_data", fake_data)
+        monkeypatch.setattr(pipeline, "fetch_dataset_metadata", fake_metadata)
+        monkeypatch.setattr(pipeline, "fetch_dataset_data", fake_data)
 
         result = await cli._run_check(DATASET_ID)
 
@@ -129,10 +131,61 @@ class TestRunCheck:
         async def fake_metadata(client: httpx.AsyncClient, dataset_id: str) -> Dataset:
             return dataset
 
-        monkeypatch.setattr(cli, "fetch_dataset_metadata", fake_metadata)
+        monkeypatch.setattr(pipeline, "fetch_dataset_metadata", fake_metadata)
 
         with pytest.raises(RuntimeError, match="no published release file"):
             await cli._run_check(DATASET_ID)
+
+
+class TestBatchCommand:
+    def test_writes_report_per_dataset(self, tmp_path: Path, monkeypatch) -> None:
+        async def fake_batch(**kwargs) -> BatchOutcome:
+            outcome = BatchOutcome()
+            outcome.results = [make_result()]
+            outcome.failures = [BatchFailure(dataset_id="404", error="not found")]
+            return outcome
+
+        monkeypatch.setattr(cli, "_run_batch", fake_batch)
+        out_dir = tmp_path / "reports"
+
+        result = runner.invoke(cli.app, ["batch", "--limit", "1", "--output-dir", str(out_dir)])
+
+        assert result.exit_code == 0
+        assert "Checked 2 datasets" in result.stdout
+        assert "1 healthy" in result.stdout
+        assert (out_dir / f"{DATASET_ID}.md").exists()
+        assert "not found" in result.stdout
+
+    def test_network_error_exits_with_code_1(self, monkeypatch) -> None:
+        async def fake_batch(**kwargs) -> BatchOutcome:
+            raise httpx.ConnectError("no route")
+
+        monkeypatch.setattr(cli, "_run_batch", fake_batch)
+        result = runner.invoke(cli.app, ["batch"])
+        assert result.exit_code == 1
+
+    async def test_run_batch_fetches_catalog_slice(self, monkeypatch) -> None:
+        entries = [CatalogEntry(id=str(i), title=f"T{i}") for i in range(5)]
+        seen: dict[str, object] = {}
+
+        async def fake_catalog(client: httpx.AsyncClient) -> list[CatalogEntry]:
+            return entries
+
+        async def fake_run(client, ids, **kwargs):
+            seen["ids"] = ids
+            seen["concurrency"] = kwargs.get("concurrency")
+            outcome = BatchOutcome()
+            outcome.results = [make_result() for _ in ids]
+            return outcome
+
+        monkeypatch.setattr(cli, "fetch_catalog", fake_catalog)
+        monkeypatch.setattr(cli, "run_batch", fake_run)
+
+        outcome = await cli._run_batch(limit=2, offset=1, concurrency=3)
+
+        assert seen["ids"] == ["1", "2"]
+        assert seen["concurrency"] == 3
+        assert len(outcome.results) == 2
 
 
 class TestCallback:
@@ -140,3 +193,4 @@ class TestCallback:
         result = runner.invoke(cli.app, ["--help"])
         assert result.exit_code == 0
         assert "check" in result.stdout
+        assert "batch" in result.stdout

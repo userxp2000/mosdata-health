@@ -44,7 +44,9 @@ async def fetch_dataset_metadata(client: httpx.AsyncClient, dataset_id: str) -> 
         httpx.HTTPStatusError: If the catalog API returns a non-2xx status.
         RuntimeError: If the response is not JSON or does not match the expected shape.
     """
-    raw = await _get_json(client, DATASET_URL.format(dataset_id=dataset_id), dataset_id)
+    raw = await fetch_json(
+        client, DATASET_URL.format(dataset_id=dataset_id), f"dataset {dataset_id}"
+    )
 
     try:
         parsed = MosApiResponse.model_validate(raw)
@@ -81,11 +83,13 @@ async def fetch_dataset_metadata(client: httpx.AsyncClient, dataset_id: str) -> 
 
 async def fetch_releases(client: httpx.AsyncClient, dataset_id: str) -> list[dict[str, object]]:
     """Fetch the release history of a dataset (newest first)."""
-    raw = await _get_json(client, DATASET_RELEASES_URL.format(dataset_id=dataset_id), dataset_id)
+    raw = await fetch_json(
+        client, DATASET_RELEASES_URL.format(dataset_id=dataset_id), f"dataset {dataset_id}"
+    )
     return raw if isinstance(raw, list) else []
 
 
-async def _get_json(client: httpx.AsyncClient, url: str, dataset_id: str) -> object:
+async def fetch_json(client: httpx.AsyncClient, url: str, label: str) -> object:
     """GET a URL and require a JSON body, guarding against the SPA HTML fallback."""
     resp = await client.get(url, headers=JSON_HEADERS)
     resp.raise_for_status()
@@ -93,7 +97,7 @@ async def _get_json(client: httpx.AsyncClient, url: str, dataset_id: str) -> obj
     content_type = resp.headers.get("content-type", "")
     if "json" not in content_type.lower():
         raise RuntimeError(
-            f"Catalog endpoint for dataset {dataset_id} returned {content_type or 'no content-type'} "
+            f"Catalog endpoint for {label} returned {content_type or 'no content-type'} "
             f"instead of JSON (HTTP {resp.status_code}). The SPA answers unknown paths with 200 + HTML; "
             "check the path against docs/api-notes.md."
         )
