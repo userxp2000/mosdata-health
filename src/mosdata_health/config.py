@@ -34,6 +34,9 @@ RATE_LIMIT_INTERVAL_S = 0.25
 RETRY_ATTEMPTS = 3
 RETRY_BACKOFF_S = 1.0
 
+# Default SQLite file for check history.
+DEFAULT_DB_PATH = "mosdata_health.db"
+
 # The portal behaves better toward identifiable clients than toward bare httpx.
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "

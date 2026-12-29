@@ -14,11 +14,11 @@ import pytest
 from conftest import DATASET_ID, ROWS_JSON, make_raw, rows_payload
 from typer.testing import CliRunner
 
-from mosdata_health import cli, pipeline
+from mosdata_health import cli, pipeline, storage
 from mosdata_health.batch import BatchFailure, BatchOutcome
 from mosdata_health.catalog import CatalogEntry
 from mosdata_health.linter.runner import run_all_rules
-from mosdata_health.models import Dataset, HealthCheckResult, RawResponse
+from mosdata_health.models import Dataset, HealthCheckResult, LintIssue, RawResponse
 
 runner = CliRunner()
 
@@ -188,9 +188,100 @@ class TestBatchCommand:
         assert len(outcome.results) == 2
 
 
+class TestHistoryRecording:
+    def test_first_check_records_history(self, tmp_path: Path, monkeypatch) -> None:
+        async def fake_run(dataset_id: str) -> HealthCheckResult:
+            return make_result(healthy=True)
+
+        monkeypatch.setattr(cli, "_run_check", fake_run)
+        db = tmp_path / "history.db"
+
+        result = runner.invoke(cli.app, ["check", DATASET_ID, "--db", str(db)])
+
+        assert result.exit_code == 0
+        assert "First recorded check" in result.stdout
+        assert db.exists()
+
+    def test_repeat_check_prints_diff(self, tmp_path: Path, monkeypatch) -> None:
+        async def fake_run(dataset_id: str) -> HealthCheckResult:
+            return make_result(healthy=True)
+
+        monkeypatch.setattr(cli, "_run_check", fake_run)
+        db = tmp_path / "history.db"
+
+        runner.invoke(cli.app, ["check", DATASET_ID, "--db", str(db)])
+        result = runner.invoke(cli.app, ["check", DATASET_ID, "--db", str(db)])
+
+        assert result.exit_code == 0
+        assert "Changes vs previous check" in result.stdout
+        assert "no changes" in result.stdout
+
+
+class TestBatchDbOption:
+    def test_batch_saves_to_db(self, tmp_path: Path, monkeypatch) -> None:
+        async def fake_batch(**kwargs) -> BatchOutcome:
+            outcome = BatchOutcome()
+            outcome.results = [make_result()]
+            return outcome
+
+        monkeypatch.setattr(cli, "_run_batch", fake_batch)
+        db = tmp_path / "history.db"
+
+        result = runner.invoke(
+            cli.app, ["batch", "--output-dir", str(tmp_path / "reports"), "--db", str(db)]
+        )
+
+        assert result.exit_code == 0
+        assert db.exists()
+
+
+class TestHistoryCommand:
+    def test_history_without_records(self, tmp_path: Path) -> None:
+        db = tmp_path / "history.db"
+        result = runner.invoke(cli.app, ["history", DATASET_ID, "--db", str(db)])
+        assert result.exit_code == 0
+        assert "No checks recorded" in result.stdout
+
+    def test_history_renders_table(self, tmp_path: Path) -> None:
+        db = tmp_path / "history.db"
+        conn = storage.connect(db)
+        try:
+            storage.save_result(conn, make_result())
+        finally:
+            conn.close()
+
+        result = runner.invoke(cli.app, ["history", DATASET_ID, "--db", str(db)])
+
+        assert result.exit_code == 0
+        assert "History for dataset" in result.stdout
+        assert "healthy" in result.stdout
+
+
+class TestDiffFormatting:
+    def test_no_changes(self) -> None:
+        diff = storage.CheckDiff(previous_healthy=True, current_healthy=True)
+        assert "no changes" in cli._format_diff(diff)
+
+    def test_new_and_resolved_issues(self) -> None:
+        diff = storage.CheckDiff(
+            previous_healthy=True,
+            current_healthy=False,
+            new_issues=[
+                LintIssue(code="E001_CONTENT_TYPE_MISMATCH", severity="error", message="x")
+            ],
+            resolved_issues=[LintIssue(code="W001_EMPTY_PAYLOAD", severity="warning", message="y")],
+            error_delta=1,
+        )
+        text = cli._format_diff(diff)
+        assert "E001_CONTENT_TYPE_MISMATCH" in text
+        assert "W001_EMPTY_PAYLOAD" in text
+        assert "errors +1" in text
+
+
 class TestCallback:
     def test_help_lists_check_command(self) -> None:
         result = runner.invoke(cli.app, ["--help"])
         assert result.exit_code == 0
         assert "check" in result.stdout
         assert "batch" in result.stdout
+        assert "history" in result.stdout

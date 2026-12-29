@@ -1,5 +1,6 @@
 # Local working files, not part of the published project
 probes/
+report.md
 reports/
 report_*.md
 референс.txt

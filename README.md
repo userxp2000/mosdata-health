@@ -39,6 +39,14 @@ Batch-режим по каталогу (v0.2.0):
 mosdata-health batch --limit 20 --offset 0 --concurrency 4 --output-dir reports
 ```
 
+История проверок в SQLite (v0.3.0):
+
+```bash
+mosdata-health check 62743 --db history.db      # сохранить и показать diff «было / стало»
+mosdata-health batch --db history.db            # сохранять результаты батча
+mosdata-health history 62743 --db history.db    # таблица истории проверок
+```
+
 Пайплайн: `Discovery → Fetcher → Linter → Reporter`. Вердикт «healthy» означает отсутствие ошибок; предупреждения его не блокируют.
 
 ## Правила валидации
@@ -121,7 +129,7 @@ normalize_owner("Департамент транспорта и развития
 ## Дорожная карта
 
 - ✅ **v0.2.0** — batch-режим по каталогу: `asyncio.Semaphore`, rate limiting, retry с exponential backoff
-- **v0.3.0** — SQLite-история проверок, сравнение «было / стало»
+- ✅ **v0.3.0** — SQLite-история проверок, сравнение «было / стало»
 - **v0.4.0** — отчёты по ведомствам (leaderboard) и HTML-рендеринг через Jinja2
 - **v0.5.0** — streaming для датасетов больше 100 МБ
 - **v1.0.0** — публикация на PyPI и релизный пост на Мос.Хабе
@@ -131,7 +139,7 @@ normalize_owner("Департамент транспорта и развития
 ```bash
 pip install -e ".[dev]"
 
-pytest --cov              # 134 теста, 100% branch coverage, сеть не требуется
+pytest --cov              # 149 тестов, 100% branch coverage, сеть не требуется
 mypy src/                 # strict
 ruff check src tests scripts
 ruff format --check src tests scripts
