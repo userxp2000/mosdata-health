@@ -12,6 +12,7 @@ Reverse-engineered facts encoded here (see docs/api-notes.md):
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 
 import httpx
@@ -95,13 +96,20 @@ async def fetch_json(client: httpx.AsyncClient, url: str, label: str) -> object:
     resp.raise_for_status()
 
     content_type = resp.headers.get("content-type", "")
-    if "json" not in content_type.lower():
+    if "json" in content_type.lower():
+        return resp.json()
+
+    # The portal sometimes serves valid JSON as ``application/octet-stream``
+    # (observed on the catalog export). Sniff the body instead of trusting the
+    # header; the SPA HTML fallback still fails to parse and is reported below.
+    try:
+        return json.loads(resp.text)
+    except ValueError:
         raise RuntimeError(
             f"Catalog endpoint for {label} returned {content_type or 'no content-type'} "
             f"instead of JSON (HTTP {resp.status_code}). The SPA answers unknown paths with 200 + HTML; "
             "check the path against docs/api-notes.md."
-        )
-    return resp.json()
+        ) from None
 
 
 async def _latest_release_url(client: httpx.AsyncClient, dataset_id: str) -> str:

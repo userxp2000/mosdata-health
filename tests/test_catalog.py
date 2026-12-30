@@ -28,8 +28,14 @@ CATALOG = {
 }
 
 
-def client_for(payload: object, *, content_type: str = "application/json") -> httpx.AsyncClient:
-    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+def client_for(
+    payload: object, *, content_type: str = "application/json", raw: str | None = None
+) -> httpx.AsyncClient:
+    body = (
+        raw.encode("utf-8")
+        if raw is not None
+        else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, headers={"content-type": content_type}, content=body)
@@ -83,6 +89,14 @@ class TestFetchCatalog:
                 await fetch_catalog(http)
 
     async def test_html_response_raises(self) -> None:
-        async with client_for({}, content_type="text/html") as http:
+        async with client_for(
+            {}, content_type="text/html", raw="<!DOCTYPE html><html></html>"
+        ) as http:
             with pytest.raises(RuntimeError, match="instead of JSON"):
                 await fetch_catalog(http)
+
+    async def test_octet_stream_json_is_accepted(self) -> None:
+        # The portal serves valid JSON as application/octet-stream (observed live).
+        async with client_for(CATALOG, content_type="application/octet-stream") as http:
+            entries = await fetch_catalog(http)
+        assert [e.id for e in entries] == ["60788", "60789"]
