@@ -1,6 +1,6 @@
 [project]
 name = "mosdata-health"
-version = "0.4.1"
+version = "0.4.2"
 description = "Health checker and linter for data.mos.ru open datasets"
 readme = "README.md"
 requires-python = ">=3.12"

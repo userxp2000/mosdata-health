@@ -57,6 +57,8 @@ def normalize_owner(long_name: str) -> str:
 
     code = OWNER_MAPPING.get(long_name.strip())
     if code is None:
-        logger.warning("Owner is not in OWNER_MAPPING yet: %r", long_name)
+        # Informational: unmapped names land in the leaderboard as UNKNOWN.
+        # Shown only with --verbose; WARNING would spam the console on every batch.
+        logger.debug("Owner is not in OWNER_MAPPING yet: %r", long_name)
         return UNKNOWN_OWNER
     return code

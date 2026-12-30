@@ -54,6 +54,12 @@ mosdata-health check 62743 --format html --output report.html
 mosdata-health leaderboard --db history.db --output leaderboard.md
 ```
 
+Усиленное логирование (v0.4.2) — глобальный флаг `--verbose` / `-v`:
+
+```bash
+mosdata-health --verbose batch --limit 20    # DEBUG-уровень, HTTP-запросы, неизвестные ведомства
+```
+
 Пайплайн: `Discovery → Fetcher → Linter → Reporter`. Вердикт «healthy» означает отсутствие ошибок; предупреждения его не блокируют.
 
 ## Правила валидации
@@ -146,7 +152,7 @@ normalize_owner("Департамент транспорта и развития
 ```bash
 pip install -e ".[dev]"
 
-pytest --cov              # 149 тестов, 100% branch coverage, сеть не требуется
+pytest --cov              # 170 тестов, 100% branch coverage, сеть не требуется
 mypy src/                 # strict
 ruff check src tests scripts
 ruff format --check src tests scripts

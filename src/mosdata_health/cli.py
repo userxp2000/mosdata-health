@@ -10,6 +10,7 @@ Usage::
 from __future__ import annotations
 
 import asyncio
+import logging
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -47,8 +48,22 @@ class ReportFormat(StrEnum):
 
 
 @app.callback()
-def main() -> None:
+def main(
+    verbose: Annotated[
+        bool,
+        typer.Option(
+            "--verbose",
+            "-v",
+            help="Enhanced logging: DEBUG level, per-request HTTP logs, unmapped owners",
+        ),
+    ] = False,
+) -> None:
     """Health checker for data.mos.ru open datasets."""
+    logging.basicConfig(
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+        force=True,
+    )
+    logging.getLogger().setLevel(logging.DEBUG if verbose else logging.WARNING)
 
 
 @app.command()

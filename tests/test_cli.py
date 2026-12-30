@@ -7,6 +7,7 @@ then exercised through Typer's test runner.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import httpx
@@ -337,3 +338,22 @@ class TestCallback:
         assert "batch" in result.stdout
         assert "history" in result.stdout
         assert "leaderboard" in result.stdout
+
+    def test_verbose_flag_sets_debug_logging(self, tmp_path: Path) -> None:
+        result = runner.invoke(
+            cli.app, ["--verbose", "history", DATASET_ID, "--db", str(tmp_path / "h.db")]
+        )
+        assert result.exit_code == 0
+        assert logging.getLogger().level == logging.DEBUG
+
+    def test_owners_warning_is_debug_only(self, caplog) -> None:
+        from mosdata_health.owners import normalize_owner
+
+        with caplog.at_level(logging.DEBUG, logger="mosdata_health.owners"):
+            normalize_owner("Совсем новое ведомство города Москвы")
+        assert "OWNER_MAPPING" in caplog.text
+
+        caplog.clear()
+        with caplog.at_level(logging.WARNING, logger="mosdata_health.owners"):
+            normalize_owner("Совсем новое ведомство города Москвы")
+        assert caplog.text == ""
