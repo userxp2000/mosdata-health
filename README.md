@@ -47,6 +47,13 @@ mosdata-health batch --db history.db            # сохранять резул�
 mosdata-health history 62743 --db history.db    # таблица истории проверок
 ```
 
+Leaderboard по ведомствам и HTML-отчёты (v0.4.0):
+
+```bash
+mosdata-health check 62743 --format html --output report.html
+mosdata-health leaderboard --db history.db --output leaderboard.md
+```
+
 Пайплайн: `Discovery → Fetcher → Linter → Reporter`. Вердикт «healthy» означает отсутствие ошибок; предупреждения его не блокируют.
 
 ## Правила валидации
@@ -130,7 +137,7 @@ normalize_owner("Департамент транспорта и развития
 
 - ✅ **v0.2.0** — batch-режим по каталогу: `asyncio.Semaphore`, rate limiting, retry с exponential backoff
 - ✅ **v0.3.0** — SQLite-история проверок, сравнение «было / стало»
-- **v0.4.0** — отчёты по ведомствам (leaderboard) и HTML-рендеринг через Jinja2
+- ✅ **v0.4.0** — отчёты по ведомствам (leaderboard) и HTML-рендеринг через Jinja2
 - **v0.5.0** — streaming для датасетов больше 100 МБ
 - **v1.0.0** — публикация на PyPI и релизный пост на Мос.Хабе
 

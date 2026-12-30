@@ -278,6 +278,57 @@ class TestDiffFormatting:
         assert "errors +1" in text
 
 
+class TestLeaderboardCommand:
+    def test_leaderboard_without_records(self, tmp_path: Path) -> None:
+        db = tmp_path / "history.db"
+        result = runner.invoke(cli.app, ["leaderboard", "--db", str(db)])
+        assert result.exit_code == 0
+        assert "No checks recorded" in result.stdout
+
+    def test_leaderboard_renders_and_saves(self, tmp_path: Path) -> None:
+        db = tmp_path / "history.db"
+        conn = storage.connect(db)
+        try:
+            storage.save_result(conn, make_result())
+        finally:
+            conn.close()
+        out = tmp_path / "board.md"
+
+        result = runner.invoke(cli.app, ["leaderboard", "--db", str(db), "--output", str(out)])
+
+        assert result.exit_code == 0
+        assert "Owner Leaderboard" in result.stdout
+        assert "Owner Leaderboard" in out.read_text(encoding="utf-8")
+
+    def test_leaderboard_without_output_file(self, tmp_path: Path) -> None:
+        db = tmp_path / "history.db"
+        conn = storage.connect(db)
+        try:
+            storage.save_result(conn, make_result())
+        finally:
+            conn.close()
+
+        result = runner.invoke(cli.app, ["leaderboard", "--db", str(db)])
+
+        assert result.exit_code == 0
+        assert "Owner Leaderboard" in result.stdout
+
+    def test_check_html_format(self, tmp_path: Path, monkeypatch) -> None:
+        async def fake_run(dataset_id: str) -> HealthCheckResult:
+            return make_result(healthy=True)
+
+        monkeypatch.setattr(cli, "_run_check", fake_run)
+        out = tmp_path / "report.html"
+
+        result = runner.invoke(
+            cli.app, ["check", DATASET_ID, "--output", str(out), "--format", "html"]
+        )
+
+        assert result.exit_code == 0
+        text = out.read_text(encoding="utf-8")
+        assert "<html" in text.lower()
+
+
 class TestCallback:
     def test_help_lists_check_command(self) -> None:
         result = runner.invoke(cli.app, ["--help"])
@@ -285,3 +336,4 @@ class TestCallback:
         assert "check" in result.stdout
         assert "batch" in result.stdout
         assert "history" in result.stdout
+        assert "leaderboard" in result.stdout

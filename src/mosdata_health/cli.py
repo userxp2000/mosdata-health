@@ -10,6 +10,8 @@ Usage::
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -28,11 +30,20 @@ from mosdata_health.config import (
     DEMO_DATASET_ID,
     DOWNLOAD_TIMEOUT_S,
 )
+from mosdata_health.leaderboard import build_leaderboard, render_leaderboard_markdown
 from mosdata_health.models import HealthCheckResult
 from mosdata_health.reporter import generate_markdown_report
+from mosdata_health.reporter_html import generate_html_report
 
 app = typer.Typer(help="Health checker for data.mos.ru open datasets")
 console = Console()
+
+
+class ReportFormat(StrEnum):
+    """Supported report formats for ``check``."""
+
+    markdown = "md"
+    html = "html"
 
 
 @app.callback()
@@ -46,6 +57,9 @@ def check(
         str, typer.Argument(help="Dataset ID from data.mos.ru (e.g. 62743)")
     ] = DEMO_DATASET_ID,
     output: Annotated[str, typer.Option(help="Output markdown file")] = "report.md",
+    fmt: Annotated[
+        ReportFormat, typer.Option("--format", help="Report format: md or html")
+    ] = ReportFormat.markdown,
     db: Annotated[
         str | None,
         typer.Option(help="SQLite history database; saves the check and prints the diff"),
@@ -59,7 +73,12 @@ def check(
         console.print(f"[bold red]✗ Error:[/bold red] {e}")
         raise typer.Exit(1) from e
 
-    Path(output).write_text(generate_markdown_report(result), encoding="utf-8")
+    report = (
+        generate_html_report(result)
+        if fmt == ReportFormat.html
+        else generate_markdown_report(result)
+    )
+    Path(output).write_text(report, encoding="utf-8")
     console.print(f"[green]✓[/green] Report saved to {output}")
 
     if db:
@@ -150,6 +169,31 @@ def history(
             f"{item.response_time_ms:.0f}",
         )
     console.print(table)
+
+
+@app.command()
+def leaderboard(
+    db: Annotated[str, typer.Option(help="SQLite history database")] = DEFAULT_DB_PATH,
+    limit: Annotated[int, typer.Option(help="How many owners to show")] = 15,
+    output: Annotated[str | None, typer.Option(help="Write Markdown leaderboard to a file")] = None,
+) -> None:
+    """Rank dataset owners by health rate across all recorded checks."""
+    conn = storage.connect(db)
+    try:
+        rows = storage.latest_checks(conn)
+    finally:
+        conn.close()
+
+    if not rows:
+        console.print(f"[yellow]No checks recorded in {db}.[/yellow]")
+        return
+
+    board = build_leaderboard(rows)[:limit]
+    text = render_leaderboard_markdown(board, generated_at=datetime.now(UTC))
+    if output:
+        Path(output).write_text(text, encoding="utf-8")
+        console.print(f"[green]✓[/green] Leaderboard saved to {output}")
+    console.print(text)
 
 
 def _record_check(db_path: str, result: HealthCheckResult) -> None:
