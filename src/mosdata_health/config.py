@@ -39,6 +39,10 @@ RETRY_BACKOFF_S = 1.0
 POPULARITY_CONCURRENCY = 12
 POPULARITY_RATE_INTERVAL_S = 0.02
 
+# Payloads above this size are kept on disk and linted as a stream.
+STREAM_THRESHOLD_BYTES = 100 * 1024 * 1024
+DOWNLOAD_CHUNK_BYTES = 1024 * 1024
+
 # Default SQLite file for check history.
 DEFAULT_DB_PATH = "mosdata_health.db"
 

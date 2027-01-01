@@ -1,3 +1,3 @@
 """mosdata-health: Health checker and linter for data.mos.ru open datasets."""
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"

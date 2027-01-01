@@ -70,7 +70,12 @@ def dataset() -> Dataset:
 
 
 def make_raw(
-    payload: str, *, content_type: str = "application/json", status: int = 200
+    payload: str,
+    *,
+    content_type: str = "application/json",
+    status: int = 200,
+    payload_path: Path | None = None,
+    inner_name: str | None = None,
 ) -> RawResponse:
     """Build a RawResponse the way the fetcher does."""
     return RawResponse(
@@ -81,6 +86,8 @@ def make_raw(
         response_time_ms=12.5,
         payload=payload,
         is_json_content_type="json" in content_type.lower(),
+        payload_path=payload_path,
+        inner_name=inner_name,
     )
 
 

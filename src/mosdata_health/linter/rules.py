@@ -3,16 +3,82 @@
 Every rule is a pure function ``(RawResponse) -> list[LintIssue]``, which makes
 the rules trivially testable and composable. Rules are ordered: critical errors
 first, then warnings, then informational findings.
+
+Facts about the payload (row count, first row, union of columns) are computed
+once by ``_scan`` and cached on the response, so a large streamed file is
+parsed a single time no matter how many rules need it.
 """
 
 from __future__ import annotations
 
 import json
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
-from mosdata_health.models import LintIssue, RawResponse
+from mosdata_health.jsonstream import iter_json_array
+from mosdata_health.models import LintIssue, PayloadScan, RawResponse
 
 Rule = Callable[[RawResponse], list[LintIssue]]
+
+
+def _scan(raw: RawResponse) -> PayloadScan:
+    """Return the cached payload summary, computing it on first use."""
+    if raw._scan is not None:
+        return raw._scan
+    if not raw.is_json_content_type:
+        scan = PayloadScan()
+    elif raw.payload_path is not None:
+        scan = _scan_file(raw.payload_path)
+    else:
+        scan = _scan_text(raw.payload)
+    raw._scan = scan
+    return scan
+
+
+def _scan_text(text: str) -> PayloadScan:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        return PayloadScan(
+            parse_error=f"JSON parse error at line {e.lineno}, column {e.colno}: {e.msg}"
+        )
+    if not isinstance(data, list):
+        return PayloadScan(is_empty=data in (None, {}))
+    return _summarize(data)
+
+
+def _scan_file(path: Path) -> PayloadScan:
+    scan = PayloadScan(is_list=True)
+    try:
+        for index, row in enumerate(iter_json_array(path)):
+            if index == 0 and isinstance(row, dict):
+                scan.first_row = row
+            _add_row_columns(scan, row)
+            scan.row_count += 1
+    except json.JSONDecodeError as e:
+        return PayloadScan(parse_error=f"JSON parse error: {e.msg}")
+    scan.is_empty = scan.row_count == 0
+    return scan
+
+
+def _summarize(rows: list[object]) -> PayloadScan:
+    scan = PayloadScan(is_list=True, is_empty=not rows, row_count=len(rows))
+    if rows and isinstance(rows[0], dict):
+        scan.first_row = rows[0]
+    for row in rows:
+        _add_row_columns(scan, row)
+    return scan
+
+
+def _add_row_columns(scan: PayloadScan, row: object) -> None:
+    """Collect the column names a row exposes (``Cells`` aware)."""
+    if not isinstance(row, dict):
+        return
+    cells = row.get("Cells")
+    if isinstance(cells, dict):
+        scan.columns.update(cells.keys())
+    else:
+        scan.columns.update(row.keys())
 
 
 def rule_content_type_must_be_json(raw: RawResponse) -> list[LintIssue]:
@@ -35,33 +101,30 @@ def rule_payload_must_be_valid_json(raw: RawResponse) -> list[LintIssue]:
     """E002: Body is not parseable as JSON (encoding issues, truncated response, BOM)."""
     if not raw.is_json_content_type:
         return []  # already reported by E001
-    try:
-        json.loads(raw.payload)
-    except json.JSONDecodeError as e:
-        return [
-            LintIssue(
-                code="E002_INVALID_JSON",
-                severity="error",
-                message=f"JSON parse error at line {e.lineno}, column {e.colno}: {e.msg}",
-            )
-        ]
-    return []
+    scan = _scan(raw)
+    if scan.parse_error is None:
+        return []
+    return [
+        LintIssue(
+            code="E002_INVALID_JSON",
+            severity="error",
+            message=scan.parse_error,
+        )
+    ]
 
 
 def rule_payload_must_not_be_empty(raw: RawResponse) -> list[LintIssue]:
     """W001: JSON is valid but empty (null, [], {}). Often a sign of a broken export."""
-    data = _load(raw)
-    if data is _UNPARSEABLE:
+    scan = _scan(raw)
+    if scan.parse_error is not None or not scan.is_empty:
         return []
-    if data in (None, [], {}):
-        return [
-            LintIssue(
-                code="W001_EMPTY_PAYLOAD",
-                severity="warning",
-                message="JSON payload is empty. The dataset may be unpublished or broken.",
-            )
-        ]
-    return []
+    return [
+        LintIssue(
+            code="W001_EMPTY_PAYLOAD",
+            severity="warning",
+            message="JSON payload is empty. The dataset may be unpublished or broken.",
+        )
+    ]
 
 
 def rule_mos_ru_cells_structure(raw: RawResponse) -> list[LintIssue]:
@@ -73,12 +136,12 @@ def rule_mos_ru_cells_structure(raw: RawResponse) -> list[LintIssue]:
 
     Both are reported as information, never as an error.
     """
-    data = _load(raw)
-    if data is _UNPARSEABLE or not isinstance(data, list) or not data:
+    scan = _scan(raw)
+    if scan.parse_error is not None or not scan.is_list or scan.row_count == 0:
         return []
 
-    first = data[0]
-    if not isinstance(first, dict):
+    first = scan.first_row
+    if first is None:
         return []
 
     issues: list[LintIssue] = []
@@ -92,7 +155,7 @@ def rule_mos_ru_cells_structure(raw: RawResponse) -> list[LintIssue]:
                     severity="info",
                     message=(
                         f"Dataset uses the 'Cells' nesting pattern. "
-                        f"Found {len(data)} rows, the first row has {len(cells)} cells."
+                        f"Found {scan.row_count} rows, the first row has {len(cells)} cells."
                     ),
                     json_path="[0].Cells",
                 )
@@ -115,7 +178,7 @@ def rule_mos_ru_cells_structure(raw: RawResponse) -> list[LintIssue]:
             severity="info",
             message=(
                 f"Dataset is a flat array of row objects. "
-                f"Found {len(data)} rows with {len(first)} columns."
+                f"Found {scan.row_count} rows with {len(first)} columns."
             ),
             json_path="[0]",
         )
@@ -145,20 +208,11 @@ def rule_schema_columns_present(
     if not declared_columns:
         return []
 
-    data = _load(raw)
-    if data is _UNPARSEABLE or not isinstance(data, list) or not data:
+    scan = _scan(raw)
+    if scan.parse_error is not None or not scan.is_list or scan.row_count == 0:
         return []
 
-    present: set[str] = set()
-    for row in data:
-        if not isinstance(row, dict):
-            continue
-        if "Cells" in row and isinstance(row["Cells"], dict):
-            present.update(row["Cells"].keys())
-        else:
-            present.update(row.keys())
-
-    missing = [c for c in declared_columns if c not in present]
+    missing = [c for c in declared_columns if c not in scan.columns]
     if not missing:
         return []
 
@@ -174,20 +228,6 @@ def rule_schema_columns_present(
             json_path="[0]",
         )
     ]
-
-
-# Sentinel: payload could not be parsed (already covered by E002).
-_UNPARSEABLE = object()
-
-
-def _load(raw: RawResponse) -> object:
-    """Parse the payload, skipping rules that only apply to valid JSON."""
-    if not raw.is_json_content_type:
-        return _UNPARSEABLE
-    try:
-        return json.loads(raw.payload)
-    except json.JSONDecodeError:
-        return _UNPARSEABLE
 
 
 # Registry: order matters for clean reporting.

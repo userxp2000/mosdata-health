@@ -29,7 +29,10 @@ async def run_check(client: httpx.AsyncClient, dataset_id: str) -> HealthCheckRe
         )
 
     raw = await fetch_dataset_data(client, dataset)
-    issues = run_all_rules(raw, dataset)
+    try:
+        issues = run_all_rules(raw, dataset)
+    finally:
+        raw.cleanup()
 
     return HealthCheckResult(
         dataset=dataset,

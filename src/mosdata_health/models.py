@@ -10,9 +10,10 @@ These models define the boundary between layers:
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from mosdata_health.owners import UNKNOWN_OWNER
 
@@ -159,6 +160,30 @@ class Dataset(BaseModel):
     updated_at: datetime | None = None
 
 
+class CatalogEntry(BaseModel):
+    """One dataset from the full catalog export."""
+
+    id: str
+    title: str = ""
+    identifier: str = ""
+    manifest_url: str = ""
+
+
+class PayloadScan(BaseModel):
+    """Facts about the payload that the lint rules share.
+
+    Computed once per ``RawResponse`` (cached in a private attribute), so a large
+    streamed file is parsed a single time no matter how many rules need it.
+    """
+
+    parse_error: str | None = None
+    is_list: bool = False
+    is_empty: bool = False
+    row_count: int = 0
+    first_row: dict[str, object] | None = None
+    columns: set[str] = Field(default_factory=set)
+
+
 class RawResponse(BaseModel):
     """What we got from the network, before any linting."""
 
@@ -167,11 +192,19 @@ class RawResponse(BaseModel):
     content_type: str | None
     content_length: int | None
     response_time_ms: float
-    payload: str = Field(description="Raw body as text (JSON is parsed lazily by the rules)")
+    payload: str = Field(
+        default="", description="Raw body as text (JSON is parsed lazily by the rules)"
+    )
     is_json_content_type: bool
     inner_name: str | None = Field(
         default=None, description="Name of the file inside an archive, when the response was a ZIP"
     )
+    payload_path: Path | None = Field(
+        default=None,
+        description="Temporary file holding the body when it is too large to keep in memory",
+    )
+
+    _scan: PayloadScan | None = PrivateAttr(default=None)
 
     @property
     def body_bytes(self) -> int:
@@ -180,14 +213,10 @@ class RawResponse(BaseModel):
             return self.content_length
         return len(self.payload.encode("utf-8"))
 
-
-class CatalogEntry(BaseModel):
-    """One dataset from the full catalog export."""
-
-    id: str
-    title: str = ""
-    identifier: str = ""
-    manifest_url: str = ""
+    def cleanup(self) -> None:
+        """Remove the temporary payload file, when the body was streamed to disk."""
+        if self.payload_path is not None:
+            self.payload_path.unlink(missing_ok=True)
 
 
 class LintIssue(BaseModel):
