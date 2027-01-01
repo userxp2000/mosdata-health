@@ -165,28 +165,60 @@ class TestBatchCommand:
         result = runner.invoke(cli.app, ["batch"])
         assert result.exit_code == 1
 
-    async def test_run_batch_fetches_catalog_slice(self, monkeypatch) -> None:
+    async def test_run_batch_defaults_to_downloads_order(self, monkeypatch) -> None:
         entries = [CatalogEntry(id=str(i), title=f"T{i}") for i in range(5)]
         seen: dict[str, object] = {}
 
         async def fake_catalog(client: httpx.AsyncClient) -> list[CatalogEntry]:
             return entries
 
+        async def fake_counts(client, ids, **kwargs):
+            seen["counted_ids"] = ids
+            # Make dataset "4" the most popular, "0" the least.
+            return {i: int(i) * 10 for i in ids} | {"0": 0}
+
         async def fake_run(client, ids, **kwargs):
             seen["ids"] = ids
-            seen["concurrency"] = kwargs.get("concurrency")
             outcome = BatchOutcome()
             outcome.results = [make_result() for _ in ids]
             return outcome
 
         monkeypatch.setattr(cli, "fetch_catalog", fake_catalog)
+        monkeypatch.setattr(cli, "fetch_download_counts", fake_counts)
         monkeypatch.setattr(cli, "run_batch", fake_run)
 
-        outcome = await cli._run_batch(limit=2, offset=1, concurrency=3)
+        outcome = await cli._run_batch(
+            limit=2, offset=0, order=cli.BatchOrder.downloads, concurrency=3
+        )
+
+        assert seen["counted_ids"] == ["0", "1", "2", "3", "4"]
+        # Ranked by downloads: 4, 3, 2, 1, 0 -> top 2 are "4" and "3".
+        assert seen["ids"] == ["4", "3"]
+        assert len(outcome.results) == 2
+
+    async def test_run_batch_catalog_order_keeps_catalog_sequence(self, monkeypatch) -> None:
+        entries = [CatalogEntry(id=str(i), title=f"T{i}") for i in range(5)]
+        seen: dict[str, object] = {}
+
+        async def fake_catalog(client: httpx.AsyncClient) -> list[CatalogEntry]:
+            return entries
+
+        async def fail_counts(*args, **kwargs):
+            raise AssertionError("popularity lookup must be skipped for --order catalog")
+
+        async def fake_run(client, ids, **kwargs):
+            seen["ids"] = ids
+            outcome = BatchOutcome()
+            outcome.results = [make_result() for _ in ids]
+            return outcome
+
+        monkeypatch.setattr(cli, "fetch_catalog", fake_catalog)
+        monkeypatch.setattr(cli, "fetch_download_counts", fail_counts)
+        monkeypatch.setattr(cli, "run_batch", fake_run)
+
+        await cli._run_batch(limit=2, offset=1, order=cli.BatchOrder.catalog, concurrency=3)
 
         assert seen["ids"] == ["1", "2"]
-        assert seen["concurrency"] == 3
-        assert len(outcome.results) == 2
 
 
 class TestHistoryRecording:

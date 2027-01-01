@@ -30,11 +30,16 @@ from mosdata_health.config import (
     DEFAULT_DB_PATH,
     DEMO_DATASET_ID,
     DOWNLOAD_TIMEOUT_S,
+    POPULARITY_CONCURRENCY,
+    POPULARITY_RATE_INTERVAL_S,
 )
 from mosdata_health.leaderboard import build_leaderboard, render_leaderboard_markdown
-from mosdata_health.models import HealthCheckResult
+from mosdata_health.models import CatalogEntry, HealthCheckResult
+from mosdata_health.popularity import fetch_download_counts, select_top_by_downloads
 from mosdata_health.reporter import generate_markdown_report
 from mosdata_health.reporter_html import generate_html_report
+
+logger = logging.getLogger(__name__)
 
 app = typer.Typer(help="Health checker for data.mos.ru open datasets")
 console = Console()
@@ -45,6 +50,13 @@ class ReportFormat(StrEnum):
 
     markdown = "md"
     html = "html"
+
+
+class BatchOrder(StrEnum):
+    """How ``batch`` picks datasets out of the catalog."""
+
+    downloads = "downloads"
+    catalog = "catalog"
 
 
 @app.callback()
@@ -112,17 +124,26 @@ def check(
 
 @app.command()
 def batch(
-    limit: Annotated[int, typer.Option(help="How many catalog entries to check")] = 10,
-    offset: Annotated[int, typer.Option(help="Skip this many catalog entries")] = 0,
+    limit: Annotated[int, typer.Option(help="How many datasets to check")] = 10,
+    offset: Annotated[int, typer.Option(help="Skip this many ranked entries")] = 0,
+    order: Annotated[
+        BatchOrder,
+        typer.Option(
+            "--order",
+            help="downloads: most downloaded first (default); catalog: catalog order",
+        ),
+    ] = BatchOrder.downloads,
     concurrency: Annotated[
         int, typer.Option(help="Datasets checked at the same time")
     ] = BATCH_CONCURRENCY,
     output_dir: Annotated[str, typer.Option(help="Directory for per-dataset reports")] = "reports",
     db: Annotated[str | None, typer.Option(help="SQLite history database to save results")] = None,
 ) -> None:
-    """Check a slice of the catalog and write one Markdown report per dataset."""
+    """Check the most popular datasets and write one Markdown report per dataset."""
     try:
-        outcome = asyncio.run(_run_batch(limit=limit, offset=offset, concurrency=concurrency))
+        outcome = asyncio.run(
+            _run_batch(limit=limit, offset=offset, order=order, concurrency=concurrency)
+        )
     except (httpx.HTTPError, RuntimeError, ValueError) as e:
         console.print(f"[bold red]✗ Error:[/bold red] {e}")
         raise typer.Exit(1) from e
@@ -252,12 +273,39 @@ async def _run_check(dataset_id: str) -> HealthCheckResult:
         return await pipeline.run_check(client, dataset_id)
 
 
-async def _run_batch(*, limit: int, offset: int, concurrency: int) -> BatchOutcome:
-    """Fetch the catalog and check a slice of it with a rate-limited client."""
+async def _run_batch(
+    *, limit: int, offset: int, order: BatchOrder, concurrency: int
+) -> BatchOutcome:
+    """Fetch the catalog, rank it and check a slice with a rate-limited client."""
     async with make_client() as client:
         entries = await fetch_catalog(client)
+        if order == BatchOrder.downloads:
+            entries = await _rank_by_downloads(entries, concurrency)
         ids = [entry.id for entry in entries[offset : offset + limit]]
+        logger.info("Checking %s datasets: %s", len(ids), ids)
         return await run_batch(client, ids, concurrency=concurrency)
+
+
+async def _rank_by_downloads(entries: list[CatalogEntry], concurrency: int) -> list[CatalogEntry]:
+    """Rank the catalog by download counters using a dedicated, faster client.
+
+    Metadata payloads are tiny (~10 KB), so the ranking scan uses tighter
+    spacing than dataset downloads; the checked datasets themselves still go
+    through the polite rate limiter.
+    """
+    async with make_client(POPULARITY_RATE_INTERVAL_S) as client:
+        logger.info("Ranking %s datasets by downloads...", len(entries))
+        counts = await fetch_download_counts(
+            client,
+            [entry.id for entry in entries],
+            concurrency=max(concurrency, POPULARITY_CONCURRENCY),
+        )
+    top = select_top_by_downloads(entries, counts, len(entries))
+    logger.info(
+        "Top by downloads: %s",
+        [f"{e.id}={counts.get(e.id, 0)}" for e in select_top_by_downloads(entries, counts, 5)],
+    )
+    return top
 
 
 if __name__ == "__main__":  # pragma: no cover

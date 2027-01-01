@@ -34,6 +34,11 @@ RATE_LIMIT_INTERVAL_S = 0.25
 RETRY_ATTEMPTS = 3
 RETRY_BACKOFF_S = 1.0
 
+# Popularity scan: metadata payloads are ~10 KB, so the whole catalog can be
+# ranked with tighter spacing than full dataset downloads use.
+POPULARITY_CONCURRENCY = 12
+POPULARITY_RATE_INTERVAL_S = 0.02
+
 # Default SQLite file for check history.
 DEFAULT_DB_PATH = "mosdata_health.db"
 

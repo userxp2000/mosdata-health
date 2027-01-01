@@ -39,6 +39,14 @@ Batch-режим по каталогу (v0.2.0):
 mosdata-health batch --limit 20 --offset 0 --concurrency 4 --output-dir reports
 ```
 
+По умолчанию `batch` берёт N самых скачиваемых датасетов (v0.4.3) — счётчик
+`stat.numberDownloads` из метаданных портала:
+
+```bash
+mosdata-health batch --limit 20                       # топ-20 по скачиваниям
+mosdata-health batch --limit 20 --order catalog       # в порядке каталога (как раньше)
+```
+
 История проверок в SQLite (v0.3.0):
 
 ```bash
@@ -152,7 +160,7 @@ normalize_owner("Департамент транспорта и развития
 ```bash
 pip install -e ".[dev]"
 
-pytest --cov              # 170 тестов, 100% branch coverage, сеть не требуется
+pytest --cov              # 192 теста, 100% branch coverage, сеть не требуется
 mypy src/                 # strict
 ruff check src tests scripts
 ruff format --check src tests scripts
